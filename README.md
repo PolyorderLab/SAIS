@@ -4,6 +4,16 @@ Pure Julia implementation of the frozen v4.0.2 recognition pipeline.
 The runtime does not call Python, PyCall, PythonCall, or an external classifier.
 This is a new beta implementation; it does not replace any deployed service.
 
+## Version status
+
+`main` and `develop/v4.0.2` now use **v4.0.2-beta (Julia)** in place of the
+previous Python v4.0.2 implementation. The original SAIS language has been
+restored while retaining the v4.0.2 recognition rules. The stable
+`v4.0.1` / `v4.0.1-bundled` tags remain unchanged.
+
+See [v4.0.2 version changes](docs/versions.md#v402--experimental) and the
+[Julia port validation](docs/JULIA_PORT_VALIDATION.md).
+
 ## Install and run
 
 Validated runtime: Julia 1.12.7. Dependencies are pinned in `Manifest.toml`.
@@ -76,7 +86,7 @@ Baseline: Python v4.0.2 commit
 The original SAIS v3 was written in Julia. v4.0.1/v4.0.2 were Python
 reimplementations; this branch implements their v4.0.2 pipeline in Julia.
 The historical Python implementation remains available at the pinned Git
-commit and the separate `develop/v4.0.2` checkout; it is not a runtime of this branch.
+commit; it is not a runtime of this branch.
 The previous README and its audit statistics are retained in
 `docs/PYTHON_V402_BASELINE.md`; those statistics must not be presented as
 an independently measured accuracy of this Julia beta.
