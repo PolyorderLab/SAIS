@@ -1,6 +1,6 @@
 * text=auto eol=lf
 *.py text eol=lf
-*.jl text eol=lf
+*.jl text eol=lf linguist-language=Julia linguist-detectable=true linguist-generated=false linguist-vendored=false
 *.toml text eol=lf
 *.md text eol=lf
 *.json text eol=lf
