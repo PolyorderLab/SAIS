@@ -148,10 +148,15 @@ dependency. `tools/check_parity.jl` compares those fixtures using Julia.
 Private density fields and generated recognition results are excluded from Git.
 See `docs/JULIA_PORT_VALIDATION.md` for the actual completed checks and limits.
 
-## Algorithm diagrams (v3 and v4 baseline)
+## Algorithm diagrams (v3 → v4.0.3)
 
 ![Original v3 workflow](docs/figures/sais-v3-workflow.png)
 
-![v4 algorithm components](docs/figures/sais-v4-components.png)
+![SAIS components through v4.0.3](docs/figures/sais-v4-components.png)
 
-These diagrams describe algorithm lineage. The executable on this branch is Julia.
+Black: original v3; blue: v4.0.1; green: v4.0.2; purple: v4.0.3.
+The v4.0.3 additions sit inside the input and convergence-check components:
+Polyorder JSON/YAML, explicit fixed/optimized cell scope, and compatible cell
+tolerances. Missing scope keeps the strict field-and-cell check. Density,
+scattering and morphology checks remain in force; a phase name does not prove
+global thermodynamic stability. The executable on this branch is Julia.
