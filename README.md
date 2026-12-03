@@ -1,5 +1,16 @@
 # SAIS
 
+## Reference-library history cleanup (2026-12-03)
+
+The two reference MAT binaries have been purged from maintained Git branches,
+tags and reachable history. This legacy Python branch still expects authorized
+local copies under `scft_phase_identifier_v3/vendor/`; those private files are
+ignored by Git. The FCC copies remain at
+`/home/zyc/polymer-db/phase-identifier/v0.3.0-source-native/vendor/`.
+Existing clones must be replaced rather than merged back. Recognition code and
+server data are unchanged. The Julia entry point and configurable external
+library paths are maintained on `main`.
+
 SCFT phase identification: Fourier reflection matching, dimensional routing,
 real-space geometry/topology checks, and convergence/free-energy evidence gates.
 
