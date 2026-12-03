@@ -9,7 +9,9 @@ This is a new beta implementation; it does not replace any deployed service.
 `main` and `develop/v4.0.2` now use **v4.0.2-beta (Julia)** in place of the
 previous Python v4.0.2 implementation. The original SAIS language has been
 restored while retaining the v4.0.2 recognition rules. The stable
-`v4.0.1` / `v4.0.1-bundled` tags remain unchanged.
+`v4.0.1` / `v4.0.1-bundled` tag names remain available. The 2026-12-03
+library-history purge rewrote affected commit/tag IDs, without changing the
+recognition rules.
 
 See [v4.0.2 version changes](docs/versions.md#v402--experimental) and the
 [Julia port validation](docs/JULIA_PORT_VALIDATION.md).
@@ -43,8 +45,10 @@ when no library files are available. To verify authorized files explicitly:
 julia --project=. tools/verify_references.jl
 ```
 
-Old Git commits/tags still contain previously published library copies; removing
-the current files does not erase those historical copies.
+On 2026-12-03 the two MAT libraries were purged from all maintained branches and
+tags, including their reachable history. Existing clones must be replaced with
+a fresh clone; do not merge or push old history back. Downloaded copies and
+GitHub's retained unreachable/cached objects are outside this Git rewrite.
 
 `cases.json`:
 
@@ -100,7 +104,7 @@ A phase proposal does not establish global thermodynamic stability.
 ## Provenance and validation
 
 Baseline: Python v4.0.2 commit
-`4e8d66fdf57d4dfb7cde578bd1badf17ca6e66b8`.
+`7439304d867ab0adac761f0cdf68540cf18659b8` (after the library-history purge).
 The original SAIS v3 was written in Julia. v4.0.1/v4.0.2 were Python
 reimplementations; this branch implements their v4.0.2 pipeline in Julia.
 The historical Python implementation remains available at the pinned Git

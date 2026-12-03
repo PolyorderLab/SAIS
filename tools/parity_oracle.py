@@ -2,7 +2,7 @@
 
 Run with the frozen Python environment; the oracle checkout is an explicit arg.
 """
-import sys,json,itertools,subprocess
+import sys,json,itertools,subprocess,os,hashlib,io,tarfile,tempfile,shutil
 from pathlib import Path
 import numpy as np
 from scipy.io import savemat
@@ -13,8 +13,15 @@ from sympy import Matrix
 from sympy.matrices.normalforms import hermite_normal_form
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve()
 commit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
-if commit!='4e8d66fdf57d4dfb7cde578bd1badf17ca6e66b8':raise RuntimeError('Oracle checkout must be the pinned v4.0.2 commit')
+if commit!='7439304d867ab0adac761f0cdf68540cf18659b8':raise RuntimeError('Oracle checkout must be the pinned, history-cleaned v4.0.2 commit')
 subprocess.run(['git','-C',str(root),'diff','--exit-code','HEAD'],check=True,stdout=subprocess.DEVNULL)
+library_config=json.loads((Path(__file__).resolve().parents[1]/'references/manifest.json').read_text())
+private_files={}
+for item in library_config['files']:
+    source=Path(os.environ['SAIS_REFERENCE_DIR'])/item['filename'] if 'SAIS_REFERENCE_DIR' in os.environ else Path(item['path'])
+    if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest()!=item['sha256']:
+        raise RuntimeError('Authorized reference library missing or mismatched; set SAIS_REFERENCE_DIR')
+    private_files[item['filename']]=source
 out.mkdir(exist_ok=False,parents=True)
 sys.path[:0]=[str(root/'structure061'),str(root/'investigation068')]
 from acceptance402 import PROTOTYPES,apply
@@ -57,4 +64,12 @@ for i in range(20):
     numeric.append(dict(Hinput=a.tolist(),H=hermite_normal_form(Matrix(a)).tolist(),cost=cost.tolist(),assignment=cost[linear_sum_assignment(cost)].tolist(),mask=mask.astype(int).tolist(),euler=int(euler_number(mask,connectivity=1)),v=v.tolist(),peaks=ix.tolist(),prominence=ps['prominences'].tolist(),widths=widths.tolist()))
 # Sympy integers need conversion.
 (out/'numeric.json').write_text(json.dumps(numeric,default=int));(out/'acceptance.json').write_text(json.dumps(accept));(out/'cases.json').write_text(json.dumps(dict(cases=cases)))
-subprocess.run([sys.executable,str(root/'entry.py'),'--batch',str(out/'cases.json'),'--out',str(out/'oracle')],cwd=root,check=True)
+# Historical Python expects a vendor directory. Export into a temporary non-Git
+# tree so private libraries never have to be placed back in a repository.
+with tempfile.TemporaryDirectory(prefix='private-oracle-',dir=out) as temp:
+    stage=Path(temp)
+    archive=subprocess.check_output(['git','-C',str(root),'archive','--format=tar','HEAD'])
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tf:tf.extractall(stage,filter='data')
+    vendor=stage/'scft_phase_identifier_v3/vendor';vendor.mkdir(parents=True,exist_ok=True)
+    for name,source in private_files.items():shutil.copy2(source,vendor/name)
+    subprocess.run([sys.executable,str(stage/'entry.py'),'--batch',str(out/'cases.json'),'--out',str(out/'oracle')],cwd=stage,check=True)

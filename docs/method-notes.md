@@ -109,7 +109,8 @@ point is pure Julia (`entry.jl`). As of 2026-12-03 its MAT reference libraries
 are external files: `references/manifest.json` records FCC absolute paths and
 checksums, and `SAIS_REFERENCE_DIR` supports another authorized directory.
 Historical directory names do not determine the implementation language.
-Earlier Git versions still retain their previously bundled libraries.
+The 2026-12-03 history purge removed the previously bundled MAT files from all
+maintained branches/tags and their reachable history.
 
 The v4 scattering implementation centers the field and normalizes FFT power,
 uses relative thresholds, performs monotonic peak alignment, and retains an

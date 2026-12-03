@@ -9,14 +9,23 @@ Historical internal version strings remain unchanged for output compatibility.
 
 ## v4.0.2 — experimental
 
+### 2026-12-03 — purge reference-library Git history
+
+已清理两份参考 MAT 在全部维护分支、标签及可达提交历史中的文件和
+Git blob 对象，并强制更新相关引用。历史清理不改变识别算法、结果或
+服务器文件。受影响的提交／标签编号已改变，已有克隆应重新获取，
+不要把旧历史合并或推回。旧标签名称（包括 `v4.0.1-bundled`）保留，
+但不再包含 MAT 二进制。GitHub 缓存、不可达对象及他人已下载副本不属于
+此次 Git 引用重写能够删除的范围。
+
 ### 2026-12-03 — external private reference libraries
 
 参考相库改为外置：当前版本不再提交两份 MAT 二进制文件，只在
 `references/manifest.json` 保留 FCC 上的绝对路径、文件名、大小和校验值。
 Julia 读取器支持通过 `SAIS_REFERENCE_DIR` 指定授权的本地相库目录，
 读取前校验大小及 SHA-256；缺失时明确报错，不自动下载。
-识别规则和既有结果不变。此前提交、旧标签和其他分支中的相库副本
-尚未清除；此次调整不改写 Git 历史，也不改动服务器上的相库和原始计算文件。
+识别规则和既有结果不变。首次外置调整仅移除当前文件；随后已按上节
+完成全部相关 Git 历史清理。服务器上的相库和原始计算文件保持不动。
 
 ### 2026-11-30 — v4.0.2-beta: restore Julia implementation
 

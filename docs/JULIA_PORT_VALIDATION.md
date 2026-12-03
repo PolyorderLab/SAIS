@@ -2,7 +2,8 @@
 
 Date: 2026-11-30. Runtime: Julia 1.12.7, Windows x64.
 Oracle: frozen Python v4.0.2 commit
-`4e8d66fdf57d4dfb7cde578bd1badf17ca6e66b8`.
+`7439304d867ab0adac761f0cdf68540cf18659b8` (rewritten reference after the
+2026-12-03 MAT-history purge; original validation code and rules are unchanged).
 
 ## Completed comparison sets
 

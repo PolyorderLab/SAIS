@@ -6,7 +6,7 @@ files=vcat(["Project.toml","Manifest.toml","entry.jl","VERSION"],
     ["tools/"*n for n in readdir(joinpath(root,"tools")) if endswith(n,".jl") || n=="parity_oracle.py"],
     ["references/manifest.json"])
 manifest=Dict("version"=>"v4.0.2-beta","implementation_language"=>"Julia",
-    "python_oracle_commit"=>"4e8d66fdf57d4dfb7cde578bd1badf17ca6e66b8",
+    "python_oracle_commit"=>"7439304d867ab0adac761f0cdf68540cf18659b8",
     "files"=>Dict(n=>bytes2hex(sha256(read(joinpath(root,n)))) for n in sort(files)))
 write(joinpath(root,"SOURCE_MANIFEST.json"),JSON3.write(manifest)*"\n")
 println("Wrote ",length(files)," source/dependency/reference hashes.")
