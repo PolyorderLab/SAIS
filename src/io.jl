@@ -1,17 +1,19 @@
 sha(path)=bytes2hex(SHA.sha256(read(path)))
+metadata_path(directory,stem)=joinpath(directory,isfile(joinpath(directory,stem*".yml")) ? stem*".yml" : stem*".json")
 function loadfields(path)
     path=abspath(path)
     if isdir(path)
         f=h5open(joinpath(path,"densities.h5"),"r") do h
             [Float64.(read(h[k])) for k in sort(collect(keys(h))) if startswith(k,"phi")]
         end
-        u=YAML.load_file(joinpath(path,"summary.yml"))["lattice"]["unitcell"];d=Int(u["dim"]);a=Float64(u["a"]);A=fill(a,1,1)
+        summary_path=metadata_path(path,"summary")
+        u=YAML.load_file(summary_path)["lattice"]["unitcell"];d=Int(u["dim"]);a=Float64(u["a"]);A=fill(a,1,1)
         if d>=2;b=Float64(u["b"]);g=Float64(u["γ"]);A=[a b*cos(g);0 b*sin(g)];end
         if d==3
             c=Float64(u["c"]);al=Float64(u["α"]);be=Float64(u["β"]);x=c*cos(be);y=c*(cos(al)-cos(be)*cos(g))/sin(g)
             A=[A[1,1] A[1,2] x;0 A[2,2] y;0 0 sqrt(c*c-x*x-y*y)]
         end
-        h=Dict{String,Any}(n=>sha(joinpath(path,n)) for n in ("densities.h5","summary.yml"))
+        h=Dict{String,Any}(basename(p)=>sha(p) for p in (joinpath(path,"densities.h5"),summary_path))
     elseif HDF5.ishdf5(path)
         f,A=h5open(path,"r") do h
             refs=vec(read(h["component"]));([Float64.(read(h[r])) for r in refs],inv(transpose(read(h["M"]))))

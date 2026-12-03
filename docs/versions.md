@@ -1,5 +1,22 @@
 # Version changes
 
+## v4.0.3 — Julia integration (2026-12-03)
+
+Merge the v4.0.3 branch's explicit fixed-cell / cell-optimized convergence
+scope, native JSON input, Polyorder successful-state support and stress-tolerance
+aliases into the Julia implementation on main. The runtime remains Julia;
+the historical Python v4.0.3 source remains on its branch/tag for comparison.
+The Julia package name stays SAIS402Beta for API compatibility, with package
+and result version v4.0.3 and the original dated v4.0.3 ruleset identifier.
+
+Missing scope keeps the strict legacy gate. Unknown scope, failed field solves,
+nonfinite metadata and conflicting stress aliases cannot be used to bypass it.
+Fixed-cell scope exempts only cell stationarity; other evidence gates remain.
+Reference MAT files stay external and purged from reachable Git history.
+No service deployment, result recomputation or label backfill is part of this merge.
+Validation includes 92 Julia assertions and 2,400 metadata cases matching the
+Python v4.0.3 oracle. See [integration validation](JULIA_V403_INTEGRATION.md).
+
 ## v4.0.1 — stable
 
 Frozen classifier source snapshot from production. Includes near-uniform screening,

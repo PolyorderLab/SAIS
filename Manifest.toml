@@ -339,7 +339,7 @@ version = "1.3.1"
 deps = ["FFTW", "HDF5", "JSON3", "LinearAlgebra", "MAT", "SHA", "Statistics", "YAML"]
 path = "."
 uuid = "4a83cac7-fb3a-4f78-9dd5-9d3423469c30"
-version = "4.0.2-beta"
+version = "4.0.3"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"

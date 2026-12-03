@@ -1,6 +1,6 @@
 name = "SAIS402Beta"
 uuid = "4a83cac7-fb3a-4f78-9dd5-9d3423469c30"
-version = "4.0.2-beta"
+version = "4.0.3"
 
 [deps]
 FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"

@@ -1,5 +1,6 @@
 using Test, SAIS402Beta, LinearAlgebra, Statistics, HDF5, MAT, YAML
 const S=SAIS402Beta
+include("cell_scope.jl")
 function spheres(points;n=24,sigma=.065,weights=ones(size(points,1)))
     v=zeros(n,n,n)
     for I in CartesianIndices(v),j in axes(points,1)

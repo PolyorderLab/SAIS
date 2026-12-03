@@ -19,12 +19,36 @@ function dis_baseline(config,fields)
     ideal=vf/alpha*(log(density*vf/alpha)-1)
     D(value=chi*fractions["A"]*fractions["B"]+ideal,convention="JuPolyorder F_DIS = enthalpy_FH + F_ig",f_A=fractions["A"],f_B=fractions["B"],chi_N=chi,ideal_gas_term=ideal,relative_chain_length=alpha,chain_density=density)
 end
-function convergence_evidence(summary,config)
+function convergence_evidence(summary,config,calculation=nothing)
     (summary===nothing || config===nothing) && return D(passed=false,reason="missing_summary_or_config")
     try
-        s,c=config["scft"],config["cellopt"];residual=finite_number(summary["residual"]);stress=finite_number(summary["stress_norm"]);tol=finite_number(s["tol"]);gtol=finite_number(c["gtol"])
-        mode=get(s,"tolmode",nothing)=="Residual" && get(s,"relative",nothing)===false;status=get(summary,"convergence",nothing)=="JuPolyorder.Successful()";valid=residual>=0 && stress>=0 && tol>0 && gtol>0;passed=valid && mode && status && residual<=tol && stress<=gtol
-        D(passed=passed,reported_status=get(summary,"convergence",nothing),residual=residual,residual_tolerance=tol,stress_norm=stress,stress_tolerance=gtol,supported_stopping_convention=mode,reason=passed ? "summary_and_thresholds_pass" : "convergence_not_verified")
+        s=config["scft"];context=calculation===nothing ? get(config,"calculation",nothing) : calculation
+        if context===nothing
+            kind="cell_optimized";scope_source="legacy_strict_default"
+        elseif !(context isa AbstractDict) || !(get(context,"kind",nothing) in ("fixed_cell","cell_optimized"))
+            return D(passed=false,reason="invalid_or_unknown_calculation_kind")
+        else
+            kind=context["kind"];scope_source="explicit_calculation_metadata"
+        end
+        residual=finite_number(summary["residual"]);tol=finite_number(s["tol"])
+        mode=get(s,"tolmode",nothing)=="Residual" && get(s,"relative",nothing)===false
+        reported=get(summary,"convergence",nothing);status=reported in ("JuPolyorder.Successful()","Polyorder.Successful()")
+        cell=get(config,"cellopt",nothing);cell===nothing && (cell=D())
+        stress=haskey(summary,"stress_norm") ? finite_number(summary["stress_norm"]) : nothing
+        valid_stress=stress===nothing || stress>=0;gtol=nothing;tolerance_field=nothing;stress_required=kind=="cell_optimized"
+        if stress_required
+            tolerances=[(k,finite_number(cell[k])) for k in ("gtol","tol_stress") if haskey(cell,k)]
+            isempty(tolerances) && return D(passed=false,reason="missing_cell_stress_tolerance",calculation_kind=kind)
+            first_tol=tolerances[1][2]
+            if any(v<=0 for (_,v) in tolerances) || any(abs(v-first_tol)>1e-12*max(abs(v),abs(first_tol)) for (_,v) in tolerances)
+                return D(passed=false,reason="invalid_or_conflicting_stress_tolerance",calculation_kind=kind)
+            end
+            tolerance_field,gtol=tolerances[1];stress_pass=stress!==nothing && stress>=0 && stress<=gtol
+        else
+            stress_pass=true
+        end
+        valid=residual>=0 && tol>0 && valid_stress;passed=valid && mode && status && residual<=tol && stress_pass
+        D(passed=passed,reported_status=reported,residual=residual,residual_tolerance=tol,stress_norm=stress,stress_tolerance=gtol,stress_tolerance_field=tolerance_field,stress_required=stress_required,stress_gate_passed=stress_pass,calculation_kind=kind,scope_source=scope_source,supported_stopping_convention=mode,reason=passed ? (stress_required ? "field_and_cell_stress_pass" : "field_residual_pass_fixed_cell") : "convergence_not_verified")
     catch
         D(passed=false,reason="invalid_or_missing_convergence_metadata")
     end
@@ -80,23 +104,27 @@ function trace_audit(traces,conv)
     catch;merge(r,D(status="invalid_trace_residual",conflict=true));end
 end
 function apply_joint(result,fields,source,metadata_dir=nothing)
-    metadata=metadata_dir===nothing ? source : metadata_dir;hashes=D();errors=String[];summary=nothing;config=nothing
+    metadata=metadata_dir===nothing ? source : metadata_dir;hashes=D();errors=String[];summary=nothing;config=nothing;calculation=nothing
     try
-        isdir(source) && (summary=read_yaml(joinpath(source,"summary.yml"),hashes))
-        isdir(metadata) && (config=read_yaml(joinpath(metadata,"config.yml"),hashes))
+        isdir(source) && (summary=read_yaml(metadata_path(source,"summary"),hashes))
+        if isdir(metadata)
+            config=read_yaml(metadata_path(metadata,"config"),hashes)
+            calculation=read_yaml(joinpath(metadata,"calculation.json"),hashes)
+        end
     catch e;push!(errors,sprint(showerror,e));end
     valid=length(fields)==2 && all(!isempty(a) && all(isfinite,a) && size(a)==size(fields[1]) for a in fields)
     stats=valid ? [D(min=minimum(a),max=maximum(a),mean=mean(a),ptp=ptp(a),std=pstd(a)) for a in fields] : Any[]
     valid && (valid=maximum(abs.(sum(fields).-1))<=.001 && all(minimum(x)>=-.001 && maximum(x)<=1.001 for x in fields))
     uniform=valid && all(x["ptp"]<=1e-5 && x["std"]<=1e-6 for x in stats);weak=valid && all(x["ptp"]<=.01 && x["std"]<=.003 for x in stats)
-    conv=convergence_evidence(summary,config);energy=D(available=false)
+    conv=convergence_evidence(summary,config,calculation);energy=D(available=false)
     if valid && summary!==nothing && config!==nothing
         try
             base=dis_baseline(config,fields);value=finite_number(summary["F"]);energy=D(available=true,F=value,baseline=base,delta_F=value-base["value"],tolerance=1e-6,tolerance_is_physical_or_rigorous_error_bound=false)
         catch e;energy["reason"]=sprint(showerror,e);end
     else;energy["reason"]="missing_metadata_or_invalid_density";end
     morphology=get(result,"status","")=="DIS_candidate" ? "DIS" : get(result,"candidate",nothing);proposal=morphology
-    status=if !valid;"review_invalid_density"
+    status=if !isempty(errors);"review_missing_or_unsupported_metadata"
+    elseif !valid;"review_invalid_density"
     elseif config===nothing || summary===nothing || !energy["available"];"review_missing_or_unsupported_metadata"
     elseif !conv["passed"];"review_convergence_unverified"
     elseif uniform
@@ -110,6 +138,7 @@ function apply_joint(result,fields,source,metadata_dir=nothing)
     supported=status in ("joint_DIS_supported","joint_ordered_supported");r=copy(result)
     merge!(r,D(version=VERSION_STRING,morphology_candidate=morphology,morphology_status=get(result,"status",nothing),candidate=supported ? proposal : nothing,physical_phase_candidate=morphology,status=status,review_category=!valid ? "numerical_quality" : !conv["passed"] ? "convergence" : weak ? "near_DIS" : status=="review_above_DIS_energy" ? "stability" : !supported ? "structure" : nothing,confirmed_label=nothing,database_written=false,training_label_written=false))
     traces=isdir(metadata) ? trace_evidence(metadata,hashes) : D();audit=trace_audit(traces,conv)
+    r["ruleset_revision"]=RULESET_REVISION
     r["joint_evidence"]=D(policy=JOINT_POLICY,density_valid=valid,amplitude=stats,numerically_uniform=uniform,weak_amplitude=weak,convergence=conv,energy=energy,metadata_errors=errors,traces=traces,metadata_hashes=hashes,thermodynamic_global_stability_proven=false,interpretation="Proposal only. Lower than DIS does not establish global stability.",trace_consistency=audit)
     if audit["conflict"];merge!(r,D(prior_gate_status=r["status"],prior_gate_candidate=r["candidate"],candidate=nothing,status="review_convergence_trace_conflict",review_category="convergence"));end
     r

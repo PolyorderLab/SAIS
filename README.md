@@ -1,20 +1,43 @@
-# SAIS v4.0.2-beta — Julia
+# SAIS v4.0.3 — Julia
 
-Pure Julia implementation of the frozen v4.0.2 recognition pipeline.
+Pure Julia SCFT phase identification with explicit calculation scope and
+native Polyorder metadata compatibility.
 The runtime does not call Python, PyCall, PythonCall, or an external classifier.
-This is a new beta implementation; it does not replace any deployed service.
+Repository updates do not deploy a service or modify database labels.
 
 ## Version status
 
-`main` and `develop/v4.0.2` now use **v4.0.2-beta (Julia)** in place of the
-previous Python v4.0.2 implementation. The original SAIS language has been
-restored while retaining the v4.0.2 recognition rules. The stable
+`main` now provides **v4.0.3 (Julia)**, integrating the v4.0.3 cell-scope and
+metadata changes into the existing Julia pipeline. The `develop/v4.0.2` and
+`develop/v4.0.2-beta` branches retain v4.0.2-beta. The `develop/v4.0.3` branch
+and `v4.0.3` tag preserve the historical Python source used for comparison;
+the runnable implementation on `main` is Julia. The stable
 `v4.0.1` / `v4.0.1-bundled` tag names remain available. The 2026-12-03
 library-history purge rewrote affected commit/tag IDs, without changing the
 recognition rules.
 
-See [v4.0.2 version changes](docs/versions.md#v402--experimental) and the
+See [version changes](docs/versions.md) and the
 [Julia port validation](docs/JULIA_PORT_VALIDATION.md).
+
+## v4.0.3 changes
+
+- Explicit `fixed_cell` calculations require field convergence; stress is
+  retained as a diagnostic and does not have to vanish.
+- `cell_optimized` calculations additionally require converged cell stress.
+  Missing scope keeps the previous strict field-and-stress requirement.
+- Read `config.json`/`summary.json` alongside YAML, exact Polyorder/JuPolyorder
+  successful states, and `tol_stress`/`gtol` aliases without enlarging tolerances.
+- Density, composition, morphology, energy and aligned-trace gates remain active.
+
+Declare the actual calculation kind in `calculation.json` or `config.calculation`:
+
+```json
+{"kind":"fixed_cell","source":"recorded solver invocation"}
+```
+
+Use `cell_optimized` for a cell-optimization solve. See
+[scope and metadata rules](docs/polyorder-cell-scope.md).
+The merge validation is recorded in [Julia v4.0.3 integration](docs/JULIA_V403_INTEGRATION.md).
 
 ## Install and run
 
@@ -56,8 +79,8 @@ GitHub's retained unreachable/cached objects are outside this Git rewrite.
 {"cases":[{"id":"sample001","input":"/path/to/scft-result","metadata_dir":"/path/to/scft-result"}]}
 ```
 
-Each SCFT result directory contains `densities.h5` and `summary.yml`.
-`config.yml` supplies composition, interactions and solver tolerances;
+Each SCFT result directory contains `densities.h5` and `summary.yml` or `summary.json`.
+`config.yml` or `config.json` supplies composition, interactions and solver tolerances;
 `trace_cell.csv` and `trace_solve.csv` provide optional consistency evidence.
 Legacy MAT files with `A` and `phiA`/`phiB`, and HDF5 MAT files with
 `component` references and reciprocal basis `M`, are also supported.
@@ -71,6 +94,9 @@ using SAIS402Beta
 r = identify_case(Dict("id" => "sample001", "input" => "/path/to/scft-result"))
 println(r["candidate"], " ", r["status"])
 ```
+
+The package/module name `SAIS402Beta` is retained for API compatibility;
+the package and result version is v4.0.3.
 
 `classify_fields([phiA, phiB], A)` runs structural inference only. Columns
 of `A` are the real-space cell vectors, and array axes follow those vectors.
@@ -88,12 +114,14 @@ This lower-level function does not establish solver convergence or stability.
 | `evidence.jl` | Density amplitude; DIS free-energy baseline; residual/stress and trace gates |
 | `pipeline.jl` | Full orchestration; layer stacking; topology descriptors; conservative output |
 
-The port preserves the v4.0.2 policies. It does not silently import later
-v4.0.3 rules or offline audit checks. Rewriting the language is not an
-independent proof that the phase labels are scientifically correct.
+The morphology/scattering policies are retained from v4.0.2; the explicit
+cell-scope/metadata changes above are ported from v4.0.3. Offline audit checks
+are not silently introduced as classifier rules. Implementation agreement
+does not establish independently adjudicated phase-label accuracy.
 
 Each result contains `candidate`, `status`, `morphology_candidate`,
-`reference_key`, the evidence blocks and `release_version: v4.0.2-beta`.
+`reference_key`, the evidence blocks and `release_version: v4.0.3`.
+`ruleset_revision` records `v4.0.3-polyorder-cell-scope-20261124`.
 `candidate: null` means the release gates did not accept a phase.
 `reference_key` retains the original library key; LAM/LAMs and PtS variants
 are normalized only for the output phase name.
@@ -103,15 +131,16 @@ A phase proposal does not establish global thermodynamic stability.
 
 ## Provenance and validation
 
-Baseline: Python v4.0.2 commit
-`7439304d867ab0adac761f0cdf68540cf18659b8` (after the library-history purge).
+The Julia morphology baseline is Python v4.0.2 commit
+`7439304d867ab0adac761f0cdf68540cf18659b8`; the merged scope/metadata source is
+Python v4.0.3 commit `81c1ace80b3260a34298c10d0ddb2ef390ac28c0`.
 The original SAIS v3 was written in Julia. v4.0.1/v4.0.2 were Python
-reimplementations; this branch implements their v4.0.2 pipeline in Julia.
+reimplementations; this branch maintains the integrated pipeline in Julia.
 The historical Python implementation remains available at the pinned Git
 commit; it is not a runtime of this branch.
 The previous README and its audit statistics are retained in
-`docs/PYTHON_V402_BASELINE.md`; those statistics must not be presented as
-an independently measured accuracy of this Julia beta.
+`docs/PYTHON_V402_BASELINE.md` and `docs/PYTHON_V403_BASELINE.md`; their historical
+batch statistics are not newly measured accuracy of this Julia implementation.
 
 `tools/parity_oracle.py` is a development-only fixture generator requiring
 an explicitly supplied, separate frozen Python checkout. It is not a runtime

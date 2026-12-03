@@ -159,7 +159,7 @@ function run_batch(batch,out)
 end
 function main(args=ARGS)
     if isempty(args) || "--help" in args
-        println("SAIS v4.0.2-beta (Julia)\nUsage: julia --project=. entry.jl --batch cases.json --out new-output-directory");return
+        println("SAIS ",VERSION_STRING," (Julia)\nUsage: julia --project=. entry.jl --batch cases.json --out new-output-directory");return
     end
     length(args)==4 && args[1]=="--batch" && args[3]=="--out" || error("Expected --batch PATH --out PATH; use --help")
     run_batch(args[2],args[4])
