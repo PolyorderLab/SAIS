@@ -1,5 +1,9 @@
 # SAIS
 
+> Historical Python v4.0.2 documentation. Packaging instructions below describe
+> that snapshot; current Julia versions use external private libraries instead.
+> See [current reference configuration](../references/README.md).
+
 SCFT phase identification: Fourier reflection matching, dimensional routing,
 real-space geometry/topology checks, and convergence/free-energy evidence gates.
 

@@ -39,8 +39,28 @@ function read_references(path)
         end;out
     end
 end
-function reference_libraries()
-    Dict(d=>read_references(joinpath(ROOT,"scft_phase_identifier_v3","vendor","reference$(d)d_$(d==3 ? "20240111" : "20231228").mat")) for d in (2,3))
+function reference_paths(;directory=get(ENV,"SAIS_REFERENCE_DIR",nothing))
+    directory===nothing || isabspath(directory) || throw(ArgumentError("SAIS_REFERENCE_DIR must be an absolute directory path"))
+    manifest=readjson(joinpath(ROOT,"references","manifest.json"));paths=Dict{Int,String}()
+    for item in manifest["files"]
+        path=directory===nothing ? item["path"] : joinpath(directory,item["filename"])
+        paths[Int(item["dimension"])]=path
+    end
+    Set(keys(paths))==Set([2,3]) || throw(ArgumentError("Reference manifest must specify dimensions 2 and 3"))
+    paths
+end
+function checked_reference_paths(;directory=get(ENV,"SAIS_REFERENCE_DIR",nothing))
+    paths=reference_paths(;directory);manifest=readjson(joinpath(ROOT,"references","manifest.json"))
+    for item in manifest["files"]
+        path=paths[Int(item["dimension"])]
+        isfile(path) || throw(ArgumentError("Private reference library not found: $path. Set SAIS_REFERENCE_DIR to an authorized local directory; libraries are not bundled or downloaded."))
+        filesize(path)==item["size"] || throw(ArgumentError("Reference library size mismatch: $path"))
+        sha(path)==item["sha256"] || throw(ArgumentError("Reference library SHA-256 mismatch: $path"))
+    end
+    paths
+end
+function reference_libraries(;directory=get(ENV,"SAIS_REFERENCE_DIR",nothing))
+    Dict(d=>read_references(path) for (d,path) in checked_reference_paths(;directory))
 end
 function plain(x)
     x isa AbstractDict && return Dict(string(k)=>plain(v) for (k,v) in x)

@@ -9,6 +9,15 @@ Historical internal version strings remain unchanged for output compatibility.
 
 ## v4.0.2 — experimental
 
+### 2026-12-03 — external private reference libraries
+
+参考相库改为外置：当前版本不再提交两份 MAT 二进制文件，只在
+`references/manifest.json` 保留 FCC 上的绝对路径、文件名、大小和校验值。
+Julia 读取器支持通过 `SAIS_REFERENCE_DIR` 指定授权的本地相库目录，
+读取前校验大小及 SHA-256；缺失时明确报错，不自动下载。
+识别规则和既有结果不变。此前提交、旧标签和其他分支中的相库副本
+尚未清除；此次调整不改写 Git 历史，也不改动服务器上的相库和原始计算文件。
+
 ### 2026-11-30 — v4.0.2-beta: restore Julia implementation
 
 **恢复 Julia 语言实现**：以纯 Julia 重写此前的 Python v4.0.2，
@@ -16,7 +25,7 @@ Historical internal version strings remain unchanged for output compatibility.
 原 SAIS v3 使用 Julia；本次恢复其实现语言，保留 v4.0.2 的识别规则，
 不是退回 v3 算法。运行不需要 Python、PyCall 或 PythonCall。
 
-Includes a Julia CLI, pinned dependencies, the original reference MAT libraries,
+At that date the port included a Julia CLI, pinned dependencies, the original reference MAT libraries,
 source-hash verification and Julia tests. FFT/reflection matching, supercell
 reduction, geometry/topology checks and solver/free-energy evidence gates are
 implemented in Julia. Validation: 49 native tests; 24 real and 16 synthetic
@@ -50,7 +59,9 @@ unchanged.
 
 ## Reference-library packaging
 
-`v4.0.1-bundled` and the updated development branch include the two original
+The historical `v4.0.1-bundled` tag and earlier development snapshots include the two original
 reference MAT libraries, hash verification, and an end-to-end synthetic smoke
 check. Classifier source hashes are unchanged. The original `v4.0.1` tag is
 preserved as the historical code-only snapshot.
+
+The current Julia checkout instead uses the external-reference configuration above.

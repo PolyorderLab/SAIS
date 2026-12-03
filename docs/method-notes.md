@@ -103,11 +103,13 @@ solution at the same condition or establish global thermodynamic stability.
 
 ## What was reimplemented and what was added
 
-The supported entry point in both current versions is Python. It does not
-launch the original Julia classifier. Historical names such as
-`scft_phase_identifier_v3/` refer to inherited assets/helpers, not the language
-of the executed classifier. The repository does not bundle the original Julia
-source; it bundles the two MAT reference libraries.
+The earlier v4.0.1/v4.0.2 entry points were Python reimplementations and did not
+launch the original Julia classifier. As of 2026-11-30 the v4.0.2-beta entry
+point is pure Julia (`entry.jl`). As of 2026-12-03 its MAT reference libraries
+are external files: `references/manifest.json` records FCC absolute paths and
+checksums, and `SAIS_REFERENCE_DIR` supports another authorized directory.
+Historical directory names do not determine the implementation language.
+Earlier Git versions still retain their previously bundled libraries.
 
 The v4 scattering implementation centers the field and normalizes FFT power,
 uses relative thresholds, performs monotonic peak alignment, and retains an

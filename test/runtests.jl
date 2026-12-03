@@ -108,5 +108,23 @@ end
     @test S.trace_audit(tr,conv)["conflict"]
     tr["trace_solve.csv"]["last_record"]["nevals"]="9"
     @test !S.trace_audit(tr,conv)["conflict"]
-    @test length(S.reference_libraries()[3])==25
+    if all(isfile,values(S.reference_paths()))
+        @test length(S.reference_libraries()[3])==25
+    else
+        @test_skip false # Optional integration check; requires authorized private libraries.
+    end
+end
+
+@testset "External reference configuration" begin
+    paths=S.reference_paths(;directory=nothing)
+    @test Set(keys(paths))==Set([2,3])
+    @test all(startswith(p,"/home/zyc/polymer-db/") for p in values(paths))
+    @test_throws ArgumentError S.reference_paths(;directory="relative/path")
+    mktempdir() do p
+        resolved=S.reference_paths(;directory=p)
+        @test all(dirname(v)==p for v in values(resolved))
+        @test_throws ArgumentError S.checked_reference_paths(;directory=p)
+        for v in values(resolved);write(v,"not a reference library");end
+        @test_throws ArgumentError S.checked_reference_paths(;directory=p)
+    end
 end

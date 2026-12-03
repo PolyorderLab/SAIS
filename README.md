@@ -20,13 +20,31 @@ Validated runtime: Julia 1.12.7. Dependencies are pinned in `Manifest.toml`.
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
+# Set this to an authorized directory containing the two private MAT files.
+export SAIS_REFERENCE_DIR=/home/zyc/polymer-db/phase-identifier/v0.3.0-source-native/vendor
 julia --project=. entry.jl --batch cases.json --out results-new
 julia --project=. test/runtests.jl
 julia --project=. tools/verify_source.jl
 ```
 
 The output directory must be new and outside every input directory.
-Both reference MAT libraries are included; no separate download is needed.
+The reference MAT libraries are **external private files** and are not included
+in the current checkout. [Reference configuration](references/README.md) records
+their absolute FCC server paths, filenames and SHA-256 checksums. On FCC those
+paths are used by default. Elsewhere, obtain the files through an authorized
+channel and set `SAIS_REFERENCE_DIR` to their absolute local directory.
+On PowerShell use `$env:SAIS_REFERENCE_DIR = 'C:\private\sais-reference'`.
+The classifier verifies file sizes and hashes before loading; it never downloads
+the libraries automatically. A server path alone does not grant remote access.
+Core tests run without private files; the library integration check is skipped
+when no library files are available. To verify authorized files explicitly:
+
+```sh
+julia --project=. tools/verify_references.jl
+```
+
+Old Git commits/tags still contain previously published library copies; removing
+the current files does not erase those historical copies.
 
 `cases.json`:
 

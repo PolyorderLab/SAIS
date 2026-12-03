@@ -32,8 +32,10 @@ this is a targeted port regression set rather than a random accuracy sample.
 
 ## Reproduction
 
-Dependency versions are recorded in `Manifest.toml`; source and reference
-checksums are recorded in `SOURCE_MANIFEST.json`.
+Dependency versions are recorded in `Manifest.toml`; public source hashes are
+recorded in `SOURCE_MANIFEST.json`, and external reference-library checksums
+are recorded in `references/manifest.json`. Recognition parity runs require
+authorized private libraries through `SAIS_REFERENCE_DIR`.
 
 ```sh
 julia --project=. test/runtests.jl
